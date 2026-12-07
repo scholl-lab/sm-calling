@@ -6,11 +6,16 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -19,9 +24,11 @@ jobs:
       - run: snakefmt --check workflow/
 
   test-unit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # ponytail: ubuntu-26.04 image has no conda; snakemake dry-run calls `conda info`. Drop pin once conda is set up in CI.
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
